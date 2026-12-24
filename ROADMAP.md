@@ -32,6 +32,7 @@ and the other Darg Labs projects are on the
 - Read Kalibr and ROS camera_calibration result files natively as calibration records ([#28](https://github.com/darg-labs/ettle/issues/28)).
 - Recipe: map LeRobot datasets and models on the Hugging Face Hub to dataset and model records ([#31](https://github.com/darg-labs/ettle/issues/31)).
 - Red-team the propose-only boundary between agents and the record ([#38](https://github.com/darg-labs/ettle/issues/38)).
+- Import WareMax simulation reports as `sim` test runs with their KPIs ([#45](https://github.com/darg-labs/ettle/issues/45)).
 
 ## Later
 
