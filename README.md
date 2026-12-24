@@ -3,12 +3,13 @@
 **The project and system-integration record of a robotics programme: requirements, interfaces between subsystems, hazards, calibrations, test evidence and release gates from every project, in one place in your git repo, with gates that can span projects. Checkable by you or your coding agent, and fed by the connectors your agent already has.**
 
 [![CI](https://github.com/darg-labs/ettle/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/ettle/actions/workflows/ci.yml)
+[![docs](https://github.com/darg-labs/ettle/actions/workflows/docs.yml/badge.svg)](https://darg-labs.github.io/ettle/)
 [![Licence: MIT OR Apache-2.0](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-blue.svg)](#licence)
 [![Latest release](https://img.shields.io/github/v/release/darg-labs/ettle?include_prereleases&sort=semver)](https://github.com/darg-labs/ettle/releases)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/darg-labs/ettle/badge)](https://scorecard.dev/viewer/?uri=github.com/darg-labs/ettle)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-[Quickstart](#quickstart) · [Agent connectors](docs/agent-connectors.md) · [What doesn't work yet](#what-doesnt-work-yet) · [Roadmap](ROADMAP.md) · [Design](docs/design.md) · [Contributing](CONTRIBUTING.md) · [Discussions](https://github.com/orgs/darg-labs/discussions)
+[Docs](https://darg-labs.github.io/ettle/) · [Quickstart](#quickstart) · [Agent connectors](docs/agent-connectors.md) · [What doesn't work yet](#what-doesnt-work-yet) · [Roadmap](ROADMAP.md) · [Design](docs/design.md) · [Contributing](CONTRIBUTING.md) · [Discussions](https://github.com/orgs/darg-labs/discussions)
 
 **Integrations:** [MCP server, Claude Code plugin, Codex and an Agent Skill](docs/agent-connectors.md) · importers for [haud](https://github.com/darg-labs/haud) run reports and CSV/BOM files · records from Jira, Confluence, Google Drive, GitHub and Slack through your agent's own MCP connectors. **Contribute:** [robotics integration engineer](https://github.com/orgs/darg-labs/discussions/15) or [robot safety](https://github.com/orgs/darg-labs/discussions/11) track · [good first issues](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
 

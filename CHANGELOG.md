@@ -9,6 +9,9 @@ version may change the event format or the CLI.
 
 ### Added
 
+- Documentation site at https://darg-labs.github.io/ettle/ (README, design,
+  agent connectors, integrations and a Python API reference from the
+  docstrings), built with `mkdocs build --strict` by `.github/workflows/docs.yml`.
 - waremax importer: a simulation report becomes a `sim` test run with its
   KPIs, judged by `pass_if`. The scenario file, when given, adds its seed and
   sha256; the report is kept as `sim_report` evidence. Available as `ettle
