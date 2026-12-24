@@ -4,7 +4,7 @@ type: software
 title: "ettle: the project and system-integration record of a robotics programme"
 authors:
   - name: "the Darg Labs contributors"
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-12-24"
 repository-code: "https://github.com/darg-labs/ettle"
 url: "https://darg-labs.github.io/ettle/"

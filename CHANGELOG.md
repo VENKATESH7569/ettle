@@ -7,6 +7,8 @@ version may change the event format or the CLI.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 
 - README: a "More from Darg Labs" section linking related Darg Labs projects
@@ -172,6 +174,7 @@ go/no-go gates, which can span projects, by people or by their coding agents.
   ([#4](https://github.com/darg-labs/ettle/issues/4)).
 - Not on PyPI or Homebrew yet; the Homebrew formula is a draft.
 
-[Unreleased]: https://github.com/darg-labs/ettle/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/darg-labs/ettle/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/darg-labs/ettle/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/darg-labs/ettle/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darg-labs/ettle/releases/tag/v0.1.0
