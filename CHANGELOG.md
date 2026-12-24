@@ -9,6 +9,7 @@ version may change the event format or the CLI.
 
 ### Added
 
+- `CITATION.cff` for citing ettle (GitHub's "Cite this repository").
 - Documentation site at https://darg-labs.github.io/ettle/ (README, design,
   agent connectors, integrations and a Python API reference from the
   docstrings), built with `mkdocs build --strict` by `.github/workflows/docs.yml`.
