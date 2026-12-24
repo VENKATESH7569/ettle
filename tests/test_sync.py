@@ -46,6 +46,38 @@ def test_bom_headers_weeks_and_status(tmp_path):
     assert b.data["status"] == "not_ordered"
 
 
+def test_bom_cad_and_plm_headers(tmp_path):
+    path = tmp_path / "bom.csv"
+    connector = BomConnector("bom", {"path": "bom.csv"}, tmp_path)
+    path.write_text("ITEM NO.,PART NUMBER,DESCRIPTION,QTY.\n1,AX-7,Bracket,4\n")
+    (part,) = connector.run().records
+    assert part.object_id == "AX-7"
+    assert part.data == {"description": "Bracket", "qty": 4}
+
+    path.write_text("Manufacturer Part Number 1,Manufacturer 1,Quantity\nBX-8,Example Works,2\n")
+    (part,) = connector.run().records
+    assert part.object_id == "BX-8"
+    assert part.data == {"supplier": "Example Works", "qty": 2}
+
+    path.write_text(
+        "Manufacturer Part Number,Item Number,Lead Time [days],Required Date\n"
+        "CX-9,3,10,2027-05-01\n"
+        ",DX-1,7,2027-05-02\n"
+    )
+    a, b = connector.run().records
+    assert a.object_id == "CX-9"
+    assert b.object_id == "DX-1"
+    assert a.data["lead_time_days"] == 10
+    assert str(a.data["needed_by"]) == "2027-05-01"
+
+    options = {"path": "bom.csv", "id_column": "Item Number"}
+    assert BomConnector("bom", options, tmp_path).run().records[0].object_id == "3"
+
+    path.write_text("Part Number,Manufacturer Part Number,Item Number\nEX-4,ALT-2,1\n")
+    (part,) = connector.run().records
+    assert part.object_id == "EX-4"
+
+
 def test_github_normalises_issues_labels_and_refs(example):
     c = GitHubConnector("t", {"repo": "o/r", "kind_labels": {"hazard": "hazard"}}, example.project_dir(SLUG))
     recs = c.normalize([

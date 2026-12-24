@@ -14,6 +14,12 @@ version may change the event format or the CLI.
   sha256; the report is kept as `sim_report` evidence. Available as `ettle
   import --format waremax`, the `propose_import` MCP tool and a `waremax`
   source type (#45).
+- BOM connector: CAD and PLM export headers from SOLIDWORKS and Altium
+  (`QTY.`, `ITEM NO.`, `Item Number`, `Manufacturer Part Number`,
+  `Manufacturer Part Number 1`, `Manufacturer 1`, `Required Date`). A populated
+  part number is preferred over a manufacturer part number, and both over an
+  item number, unless `id_column` names one
+  (#2; [#46](https://github.com/darg-labs/ettle/pull/46), thanks @VENKATESH7569).
 
 ## [0.2.0] - 2026-12-24
 

@@ -27,6 +27,10 @@ from ettle.model import coerce_fields, list_fields
 BOM_ALIASES = {
     "part_number": "id", "part_no": "id", "part": "id", "pn": "id", "mpn": "id",
     "sku": "id", "item": "id",
+    "item_number": "id", "item_no.": "id",
+    "manufacturer_part_number": "id", "manufacturer_part_number_1": "id",
+    "manufacturer_1": "supplier", "qty.": "qty",
+    "required_date": "needed_by",
     "quantity": "qty", "qty_per_robot": "qty",
     "vendor": "supplier", "manufacturer": "supplier",
     "lead_time": "lead_time_days", "lead_time_days": "lead_time_days",
@@ -114,6 +118,23 @@ class BomConnector(CsvConnector):
 
     def aliases(self) -> dict[str, str]:
         return {**BOM_ALIASES, **super().aliases()}
+
+    def map_row(self, row: dict[str, str]) -> dict[str, Any]:
+        # CAD item numbers can be row positions. Prefer a populated part
+        # number over a manufacturer number, then over a row position.
+        id_col = norm_header(self.options.get("id_column", "id"))
+
+        def priority(header):
+            key = norm_header(header or "")
+            if key == id_col:
+                return 3
+            if key in ("item_number", "item_no."):
+                return 0
+            if key in ("manufacturer_part_number", "manufacturer_part_number_1"):
+                return 1
+            return 2
+
+        return super().map_row({h: row[h] for h in sorted(row, key=priority)})
 
     def post(self, data: dict[str, Any]) -> dict[str, Any]:
         for wk in BOM_WEEKS:
