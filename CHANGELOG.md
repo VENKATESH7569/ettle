@@ -7,6 +7,14 @@ version may change the event format or the CLI.
 
 ## [Unreleased]
 
+### Added
+
+- BOM connector: CAD and PLM export headers from SOLIDWORKS and Altium
+  (`QTY.`, `ITEM NO.`, `Item Number`, `Manufacturer Part Number`,
+  `Manufacturer Part Number 1`, `Manufacturer 1`, `Required Date`). A populated
+  part number is preferred over a manufacturer part number, and both over an
+  item number, unless `id_column` names one (#2).
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
