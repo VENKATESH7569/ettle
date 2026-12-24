@@ -2,8 +2,8 @@
 
 ettle is used through its CLI (`ettle ... --json`) and its MCP server
 (`ettle mcp`); the full command list is under
-[How it works](../index.md#how-it-works) on the home page, and the agent
-recipes are in [agent connectors](../agent-connectors.md). The pages below are generated from
+[How it works](../../../README.md#how-it-works) on the home page, and the agent
+recipes are in [agent connectors](../../../docs/agent-connectors.md). The pages below are generated from
 the docstrings in [`src/ettle`](https://github.com/darg-labs/ettle/tree/main/src/ettle)
 for anyone reading or extending the code. Before 1.0 a minor version may change
 the event format, the CLI or these modules.

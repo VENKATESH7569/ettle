@@ -1,1 +1,0 @@
-../../../integrations/claude-code/skills/ettle/SKILL.md
