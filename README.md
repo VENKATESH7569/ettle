@@ -327,7 +327,6 @@ log. There is no automatic approval tier.
 - The grite backend starts one grite process per record, so a first sync of a
   large project is slow.
 - Approval is CLI-only. No web view, no notifications.
-- On Windows the jsonl store has no file lock, so concurrent writers are unsafe.
 - Handles in decisions and approvals are not verified identities unless the
   grite backend is used with signed actors.
 - The MCP server has been exercised by its tests and by hand, not yet run behind

@@ -20,22 +20,31 @@ from typing import Any
 
 from ettle.store.base import STREAMS, Store, sort_records
 
-try:  # POSIX advisory lock; Windows falls back to no lock
+if os.name == "nt":
+    import msvcrt
+else:
     import fcntl
-except ImportError:  # pragma: no cover
-    fcntl = None  # type: ignore[assignment]
 
 
 @contextmanager
-def _locked(path: Path):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a", encoding="utf-8") as f:
-        if fcntl is not None:
+def _locked(path: Path, mode: str = "a"):
+    if mode == "a":
+        path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, mode, encoding="utf-8") as f:
+        if os.name == "nt":
+            # Lock the same byte even for empty files, regardless of append position.
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
+        else:
             fcntl.flock(f.fileno(), fcntl.LOCK_EX)
         try:
             yield f
         finally:
-            if fcntl is not None:
+            if os.name == "nt":
+                # msvcrt unlocks relative to the file position, not the original lock.
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
                 fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
 
@@ -55,8 +64,15 @@ class JsonlStore(Store):
         p = self.path(stream)
         if not p.exists():
             return []
+        if os.name == "nt":
+            # Windows byte-range locks are mandatory; coordinate reads as well
+            # so a concurrent append cannot make the first byte unreadable.
+            with _locked(p, "r") as f:
+                content = f.read()
+        else:
+            content = p.read_text(encoding="utf-8")
         out = []
-        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        for n, line in enumerate(content.splitlines(), 1):
             line = line.strip()
             if not line or line.startswith(("<<<<<<<", "=======", ">>>>>>>")):
                 if line:
