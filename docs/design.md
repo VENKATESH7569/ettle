@@ -552,7 +552,11 @@ And with other Darg Labs projects:
   supports`). graith receipts of shielded skills carry intervention counts
   too, as test runs.
 - [waremax](https://github.com/darg-labs/waremax), the warehouse simulator:
-  its seeded runs can be `test_run`s at stage `sim` for fleet projects.
+  the `waremax` importer turns a run's `report.json` into a `test_run` at
+  stage `sim` whose `metrics` are the report's KPIs (optional sections under
+  `<section>_<field>`; sections the report omits give nothing), with the
+  scenario's seed and sha256 when the scenario file is given, and the report
+  as `sim_report` evidence. `pass_if` decides pass or fail, as for graith.
 - [rus](https://github.com/darg-labs/rus), the robotics runtime: its
   shield-checked plan traces are bench and field evidence.
 

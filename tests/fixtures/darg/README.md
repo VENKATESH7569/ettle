@@ -18,3 +18,13 @@ are tested against the formats as the tools write them.
   `receipts/report/`, written by `examples/run_report.py`): a uniform random
   policy on the field8 hazard grid with the hazard cells as rules, and the same
   policy with no rules (the control). Unchanged.
+
+- `waremax/*.yaml` and `waremax/*.report.json`: two scenarios written by
+  `waremax generate --preset battery_test --seed 7` and `--preset quick
+  --seed 7`, and the `report.json` that `waremax run --scenario <file>
+  --output-dir <dir>` wrote for each, from
+  [waremax](https://github.com/darg-labs/waremax) commit `692cf94` (v0.2.1).
+  `battery_test` has the `sla`, `congestion`, `battery` and `reliability`
+  sections; `quick` only `sla` and `reliability`. Unchanged. (Re-running
+  gives the same numbers; the order of tied entries in the congestion
+  rankings can differ, which the importer does not read.)

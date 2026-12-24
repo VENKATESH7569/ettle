@@ -173,10 +173,10 @@ fields you left out and why.
 
 ## Darg Labs tools
 
-worldir and graith outputs do not need mapping: pass them to `propose_import`
-with `format: worldir` or `format: graith` (or run
-`ettle import <project> --file out.json --format worldir|graith`), and ettle
-converts them with its importers:
+worldir, graith, haud and waremax outputs do not need mapping: pass them to
+`propose_import` with `format: worldir`, `graith`, `haud` or `waremax` (or run
+`ettle import <project> --file out.json --format worldir|graith|haud|waremax`),
+and ettle converts them with its importers:
 
 - `worldir.cell.v1` (worldir's `cell_requirements`): one draft requirement per
   stated value (reach, repeatability, degrees of freedom, drivers, and payload
@@ -188,6 +188,11 @@ converts them with its importers:
   the receipt as `evidence`. Give `pass_if` (for example
   `{"violation_pct": {"lte": 0}, "success_pct": {"gte": 95}}`) for a pass or fail;
   without it the result is left unset. Options: `id`, `requirements`, `stage`.
+- WareMax `report.json` (from `waremax run --output-dir`): a `test_run` (stage
+  `sim`) with the KPIs as metrics, and the report as `sim_report` evidence.
+  The report does not name its scenario: pass `scenario` (where the file is
+  kept) and `scenario_yaml` (its text) to record the seed and sha256, or
+  `seed`. `pass_if` works as for graith. Options: `id`, `requirements`, `stage`.
 
-The same converters run as the `worldir` and `graith` source types when the
+The same converters run as the `worldir`, `graith`, `haud` and `waremax` source types when the
 outputs are committed to the repository.

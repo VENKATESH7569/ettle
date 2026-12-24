@@ -1,0 +1,122 @@
+seed: 7
+simulation:
+  duration_minutes: 5.0
+  warmup_minutes: 1.0
+  time_unit: seconds
+map:
+  file: inline
+storage:
+  file: inline
+robots:
+  count: 3
+  max_speed_mps: 2.0
+  max_payload_kg: 25.0
+  battery:
+    enabled: false
+    capacity_wh: 400.0
+    min_soc: 0.15
+    consumption:
+      per_meter_wh: 0.1
+      per_kg_per_meter_wh: 0.01
+      idle_power_w: 5.0
+      service_power_w: 20.0
+  maintenance:
+    enabled: false
+    interval_hours: 8.0
+  failure:
+    enabled: false
+    mtbf_hours: 100.0
+stations:
+- id: S0
+  node: '0'
+  type: pick
+  concurrency: 1
+  queue_capacity: null
+  service_time_s:
+    distribution: constant
+    base: 8.0
+    per_item: 2.0
+    base_stddev: 0.0
+    per_item_stddev: 0.0
+    min_s: 0.0
+    max_s: 0.0
+- id: S1
+  node: '1'
+  type: pick
+  concurrency: 1
+  queue_capacity: null
+  service_time_s:
+    distribution: constant
+    base: 8.0
+    per_item: 2.0
+    base_stddev: 0.0
+    per_item_stddev: 0.0
+    min_s: 0.0
+    max_s: 0.0
+orders:
+  arrival_process:
+    type: poisson
+    rate_per_min: 0.5
+  lines_per_order:
+    type: poisson
+    mean: 3.0
+    dispersion: 1.0
+  sku_popularity:
+    type: zipf
+    alpha: 1.0
+  due_times: null
+policies:
+  task_allocation:
+    type: nearest_robot
+    travel_weight: 1.0
+    queue_weight: 0.5
+    consider_busy: false
+  station_assignment:
+    type: least_queue
+  batching:
+    type: none
+    max_items: null
+    max_weight_kg: null
+  priority:
+    type: strict_priority
+    pick_weight: 1
+    putaway_weight: 1
+    replen_weight: 1
+  smart_bins: false
+  inventory_skus: null
+traffic:
+  policy: wait_at_node
+  edge_capacity_default: 1
+  node_capacity_default: 1
+  congestion_weight: 0.0
+  wait_threshold_s: 2.0
+  max_reroute_attempts: 3
+  deadlock_detection: false
+  deadlock_resolver: youngest_backs_up
+  deadlock_check_interval_s: 0.0
+  reservation_enabled: false
+  reservation_lookahead_s: 30.0
+  edge_traffic_policy: coarse
+  continuous:
+    safety_distance_m: 1.0
+    position_update_interval_s: 0.1
+routing:
+  algorithm: dijkstra
+  congestion_aware: false
+  cache_routes: true
+  congestion_weight: 0.5
+inbound: null
+replenishment: null
+charging_stations: []
+metrics:
+  sample_interval_s: 60.0
+  congestion_top_n: 10
+  track_sla: false
+  per_robot_breakdown: false
+  per_station_breakdown: false
+  generate_heatmap: false
+  trace:
+    enabled: false
+    max_entries: 10000
+    sample_rate: 1.0
+maintenance_stations: []
