@@ -7,6 +7,8 @@ version may change the event format or the CLI.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 
 - haud importer: a `haud/report-0.1` run report becomes `shield_report`
@@ -16,6 +18,26 @@ version may change the event format or the CLI.
   haud`, the `propose_import` MCP tool and a `haud` source type, with a
   documented gate item that requires a clean shield report for every mitigated
   high hazard (#8).
+- `ettle sync`, `ettle audit` and `ettle doctor` report CSV and BOM rows that
+  were skipped for having no value in the ID column, with the file, line and
+  column name (#22; [#43](https://github.com/darg-labs/ettle/pull/43), thanks
+  @VENKATESH7569).
+
+### Fixed
+
+- The JSONL store locks its files on Windows too (`msvcrt`), so concurrent
+  writers are safe there; it used to run without a lock on Windows. CI runs
+  the store tests on Windows
+  (#4; [#44](https://github.com/darg-labs/ettle/pull/44), thanks @Ash1-gif).
+
+### Changed
+
+- Broader CLI tests (#21; [#42](https://github.com/darg-labs/ettle/pull/42),
+  thanks @Neeraj111010).
+- README and CONTRIBUTING use the standard MIT OR Apache-2.0 wording; examples
+  and fixtures follow the code licence. The build requires hatchling 1.27 or
+  later (the first release that reads PEP 639 `license-files`). CI uses newer
+  GitHub Actions (#17).
 
 ## [0.1.0] - 2026-12-22
 
@@ -130,5 +152,6 @@ go/no-go gates, which can span projects, by people or by their coding agents.
   ([#4](https://github.com/darg-labs/ettle/issues/4)).
 - Not on PyPI or Homebrew yet; the Homebrew formula is a draft.
 
-[Unreleased]: https://github.com/darg-labs/ettle/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/darg-labs/ettle/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/darg-labs/ettle/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darg-labs/ettle/releases/tag/v0.1.0

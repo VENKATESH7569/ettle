@@ -11,7 +11,7 @@ class Ettle < Formula
 
   desc "Typed, git-native project state for robotics, with gate checks and an MCP server"
   homepage "https://github.com/darg-labs/ettle"
-  url "https://github.com/darg-labs/ettle/archive/refs/tags/v0.1.0.tar.gz"
+  url "https://github.com/darg-labs/ettle/archive/refs/tags/v0.2.0.tar.gz"
   sha256 "PLACEHOLDER_SHA256"
   license any_of: ["MIT", "Apache-2.0"]
 
