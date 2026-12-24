@@ -9,6 +9,8 @@ version may change the event format or the CLI.
 
 ### Added
 
+- README: a "More from Darg Labs" section linking related Darg Labs projects
+  and their docs.
 - `CITATION.cff` for citing ettle (GitHub's "Cite this repository").
 - Documentation site at https://darg-labs.github.io/ettle/ (README, design,
   agent connectors, integrations and a Python API reference from the
