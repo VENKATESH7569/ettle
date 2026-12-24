@@ -7,6 +7,14 @@ version may change the event format or the CLI.
 
 ## [Unreleased]
 
+### Added
+
+- waremax importer: a simulation report becomes a `sim` test run with its
+  KPIs, judged by `pass_if`. The scenario file, when given, adds its seed and
+  sha256; the report is kept as `sim_report` evidence. Available as `ettle
+  import --format waremax`, the `propose_import` MCP tool and a `waremax`
+  source type (#45).
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

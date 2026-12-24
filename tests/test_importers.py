@@ -281,3 +281,99 @@ def test_haud_source_syncs(example):
     ev = ops.show(Workspace(example.root), SLUG, "evidence:haud-field8-random-shielded")["fields"]
     assert ev["supports"] == ["hazard:HAZ-02"] and ev["interventions"] == 306
     assert sync(Workspace(example.root), SLUG, dry_run=True)["would_write"] == 0
+
+
+# --- WareMax simulation reports -------------------------------------------------
+
+WM = DARG / "waremax"
+BATTERY = WM / "battery_test.report.json"  # sla, congestion, battery and reliability sections
+QUICK = WM / "quick.report.json"  # sla and reliability only
+WM_PASS = {"throughput_per_hour": {"gte": 50}, "sla_miss_rate": {"lte": 0.05}}
+
+
+def test_waremax_report_becomes_a_sim_test_run_with_its_kpis():
+    raw = BATTERY.read_bytes()
+    opts = {"scenario": "sim/battery_test.yaml", "scenario_yaml": (WM / "battery_test.yaml").read_text(),
+            "requirements": ["REQ-THROUGHPUT"]}
+    recs = importers.convert("auto", json.loads(raw), opts, "sim/battery/report.json", raw)
+    for r in recs:
+        assert validate_object(r["kind"], r["id"], r["fields"]) == [], r["id"]
+    recs = by_ref(recs)
+    tr = recs["test_run:waremax-battery_test-seed7"]
+    assert tr["stage"] == "sim" and tr["seed"] == 7 and tr["scenario"] == "sim/battery_test.yaml"
+    assert len(tr["scenario_sha256"]) == 64 and tr["simulated_s"] == 7200.0
+    m = tr["metrics"]
+    assert (m["orders_completed"], m["throughput_per_hour"], m["events_processed"]) == (116, 58.0, 2381)
+    assert m["sla_miss_rate"] == 0.0 and m["sla_orders_on_time"] == 116
+    assert m["battery_total_energy_consumed_wh"] == pytest.approx(45.3)
+    assert m["congestion_total_edge_wait_events"] >= 0 and m["reliability_fleet_availability"] == 1.0
+    assert not any("top_congested" in k for k in m)  # ranking lists are not copied
+    assert tr["sections"] == ["sla", "congestion", "battery", "reliability"]
+    assert tr["result"] == "inconclusive" and tr["requirements"] == ["REQ-THROUGHPUT"]
+    assert tr["evidence"] == ["sim/battery/report.json"]
+    ev = recs["evidence:waremax-battery_test-seed7-report"]
+    assert ev["type"] == "sim_report" and len(ev["sha256"]) == 64
+    assert ev["supports"] == ["test_run:waremax-battery_test-seed7"]
+
+
+def test_waremax_pass_if_judges_the_kpis():
+    payload = load(BATTERY)
+    tr = importers.convert("waremax", payload, {"pass_if": WM_PASS})[0]["fields"]
+    assert tr["result"] == "pass" and [c["ok"] for c in tr["criteria"]] == [True, True]
+    tr = importers.convert("waremax", payload, {"pass_if": {"throughput_per_hour": {"gte": 100}}})[0]["fields"]
+    assert tr["result"] == "fail" and "at least 100" in tr["criteria"][0]["why_not"]
+
+
+def test_waremax_report_without_optional_sections_fills_nothing():
+    f = importers.convert("waremax", load(QUICK), {"pass_if": {"battery_total_energy_consumed_wh": {"lte": 100}}},
+                          "runs/quick/report.json")[0]
+    assert f["id"] == "waremax-quick"  # named after the report's folder; no scenario, no seed
+    tr = f["fields"]
+    assert "seed" not in tr and "scenario_sha256" not in tr and "environment" not in tr
+    assert not any(k.startswith(("battery_", "congestion_")) for k in tr["metrics"])
+    assert tr["sections"] == ["sla", "reliability"]
+    assert tr["result"] == "fail" and "missing" in tr["criteria"][0]["why_not"]  # absent, not guessed
+    bare = {k: v for k, v in load(QUICK).items() if k not in ("sla", "reliability")}
+    tr = importers.convert("waremax", bare, {"seed": 3})[0]
+    assert tr["id"] == "waremax-run-seed3" and "sections" not in tr["fields"]
+
+
+def test_not_a_waremax_report():
+    with pytest.raises(EttleError, match="WareMax"):
+        importers.convert("waremax", {"orders_completed": 1}, {})
+    bad = load(QUICK)
+    bad["robot_utilization"] = "high"
+    with pytest.raises(EttleError, match="robot_utilization"):
+        importers.convert("waremax", bad, {})
+
+
+def test_waremax_import_cli_reads_the_scenario(example, capsys, tmp_path):
+    from ettle.cli import main
+
+    run = tmp_path / "battery"
+    run.mkdir()
+    shutil.copy(BATTERY, run / "report.json")
+    shutil.copy(WM / "battery_test.yaml", tmp_path / "battery_test.yaml")
+    assert main(["import", SLUG, "--file", str(run / "report.json"), "--format", "waremax",
+                 "--opt", f"scenario={tmp_path / 'battery_test.yaml'}", "--opt", "pass_if.throughput_per_hour={gte: 50}",
+                 "--root", str(example.root), "--json", "--dry-run"]) == 0
+    data = json.loads(capsys.readouterr().out)["data"]
+    assert data["format"] == "waremax"
+    recs = by_ref(data["would_propose"]["records"])
+    tr = recs["test_run:waremax-battery_test-seed7"]
+    assert tr["seed"] == 7 and tr["result"] == "pass"
+
+
+def test_waremax_source_syncs(example):
+    pdir = example.project_dir(SLUG)
+    (pdir / "sim" / "quick").mkdir(parents=True)
+    shutil.copy(QUICK, pdir / "sim" / "quick" / "report.json")
+    shutil.copy(WM / "quick.yaml", pdir / "sim" / "quick.yaml")
+    cfg = pdir / "project.yaml"
+    cfg.write_text(cfg.read_text() + "  - {name: fleet, type: waremax, path: sim/quick/report.json, scenario: sim/quick.yaml,"
+                                     " pass_if: {orders_completed: {gte: 1}}}\n")
+    res = sync(Workspace(example.root), SLUG, "fleet")
+    assert res["sources"][0]["upserts"] == 2
+    tr = ops.show(Workspace(example.root), SLUG, "test_run:waremax-quick-seed7")["fields"]
+    assert tr["result"] == "pass" and tr["seed"] == 7 and tr["metrics"]["orders_completed"] == 3
+    assert sync(Workspace(example.root), SLUG, dry_run=True)["would_write"] == 0

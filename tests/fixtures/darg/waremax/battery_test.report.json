@@ -1,0 +1,204 @@
+{
+  "duration_s": 7200.0,
+  "events_processed": 2381,
+  "orders_completed": 116,
+  "orders_late": 0,
+  "throughput_per_hour": 58.0,
+  "avg_cycle_time_s": 57.72554973410318,
+  "p95_cycle_time_s": 114.15385564840972,
+  "robot_utilization": 0.49027807484995894,
+  "station_utilization": 0.17888888888888888,
+  "sla": {
+    "orders_on_time": 116,
+    "orders_late": 0,
+    "sla_miss_rate": 0.0,
+    "avg_lateness_s": 0.0,
+    "p95_lateness_s": 0.0,
+    "max_lateness_s": 0.0
+  },
+  "congestion": {
+    "total_node_wait_events": 0,
+    "total_edge_wait_events": 3,
+    "total_node_wait_time_s": 0.0,
+    "total_edge_wait_time_s": 1.5,
+    "top_congested_nodes": [
+      {
+        "node_id": 10,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 1
+      },
+      {
+        "node_id": 14,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 1
+      },
+      {
+        "node_id": 1,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 6
+      },
+      {
+        "node_id": 7,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 1
+      },
+      {
+        "node_id": 2,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 3
+      },
+      {
+        "node_id": 13,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 1
+      },
+      {
+        "node_id": 6,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 1
+      },
+      {
+        "node_id": 9,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 1
+      },
+      {
+        "node_id": 3,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 2
+      },
+      {
+        "node_id": 12,
+        "edge_id": null,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 1
+      }
+    ],
+    "top_congested_edges": [
+      {
+        "node_id": null,
+        "edge_id": 100000,
+        "score": 31.5,
+        "wait_events": 3,
+        "total_wait_s": 1.5,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 2,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 100007,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 4,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 100012,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 100003,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 100005,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 0,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 100006,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      },
+      {
+        "node_id": null,
+        "edge_id": 100001,
+        "score": 0.0,
+        "wait_events": 0,
+        "total_wait_s": 0.0,
+        "max_occupancy": 0
+      }
+    ]
+  },
+  "battery": {
+    "total_charging_events": 0,
+    "total_energy_consumed_wh": 45.30000000000001,
+    "total_charging_time_s": 0.0,
+    "avg_soc_at_charge": 0.0
+  },
+  "reliability": {
+    "total_failures": 0,
+    "total_maintenance_events": 0,
+    "total_repair_events": 0,
+    "actual_mtbf_hours": 30.0,
+    "mttr_s": 0.0,
+    "fleet_availability": 1.0,
+    "tasks_impacted_by_failures": 0
+  }
+}

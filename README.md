@@ -27,8 +27,9 @@
   person approves; every imported record keeps its source. Native read-only
   connectors (markdown, CSV, BOM, GitHub, and the JSON of
   [worldir](https://github.com/darg-labs/worldir),
-  [graith](https://github.com/darg-labs/graith) and
-  [haud](https://github.com/darg-labs/haud)) cover offline use and CI.
+  [graith](https://github.com/darg-labs/graith),
+  [haud](https://github.com/darg-labs/haud) and
+  [waremax](https://github.com/darg-labs/waremax)) cover offline use and CI.
 - **What it answers:** where each project is, what blocks it, and whether a gate
   passes. "Can we start the system field test?" gets every missing item, in every
   project it depends on, not a yes or no.
@@ -115,6 +116,7 @@ sources:
   - {name: cad, type: worldir, path: worldir/*.json, priority: must, verification: [bench]}
   - {name: evals, type: graith, path: receipts/*.json, pass_if: {violation_pct: {lte: 0}}}
   - {name: shield, type: haud, path: shield-reports/, hazards: {"*": [HAZ-01, HAZ-02]}}
+  - {name: fleet-sim, type: waremax, path: sim/peak/report.json, scenario: sim/peak.yaml, pass_if: {sla_miss_rate: {lte: 0.05}}}
 ```
 
 Facts that live in hosted tools (Jira, Drive, Confluence, Slack) come in through
@@ -135,7 +137,7 @@ an expiry (`ettle gate waive ...`).
                                                                                  ▼
  docs/ *.md, bom.csv, *.csv,  connectors     events.jsonl per project        fold, per project
  GitHub, worldir, graith, ──(read-only)──▶   (append-only, in git      ──▶  phase, attention,
- haud                                         or grite)                      gate results
+ haud, waremax                                or grite)                      gate results
             people: record, decide ──────────────▲                                │
                                                                                  ▼
                                     programme: gates that span projects, interfaces, status --all
@@ -203,7 +205,7 @@ an expiry (`ettle gate waive ...`).
 | `ettle new <slug> [--template T] [--role R]` | create a project from a gate template (`mobile-robot-pilot`, `subsystem`, `system-integration`) |
 | `ettle projects` | list projects, phases and next gates |
 | `ettle status --all [--write]` | the programme: every project, cross-project gates, interfaces; `--write` saves `state/programme.{json,md}` |
-| `ettle import <project> --file F [--format records\|worldir\|graith\|haud] [--dry-run]` | queue records read elsewhere (or a worldir, graith or haud output) as one proposal |
+| `ettle import <project> --file F [--format records\|worldir\|graith\|haud\|waremax] [--dry-run]` | queue records read elsewhere (or a worldir, graith, haud or waremax output) as one proposal |
 | `ettle sync <project> [--source NAME] [--dry-run]` | run the connectors |
 | `ettle status <project> [--as-of DATE] [--write]` | the snapshot; `--write` saves `state/snapshot.{json,md}` |
 | `ettle gate list\|check\|decide\|waive\|verify ...` | gates |
@@ -244,8 +246,8 @@ keeps its source, shown by `show`, `log` and the audit log. Step-by-step
 recipes (issues, documents, spreadsheets, chat threads) are in
 [docs/agent-connectors.md](docs/agent-connectors.md) and in the Agent Skill.
 Without MCP, `ettle import <project> --file records.jsonl` queues the same
-proposal. worldir, graith and haud outputs go through `propose_import` or
-`ettle import --format worldir|graith|haud`.
+proposal. worldir, graith, haud and waremax outputs go through `propose_import` or
+`ettle import --format worldir|graith|haud|waremax`.
 
 **Claude Code:**
 
@@ -298,8 +300,18 @@ log. There is no automatic approval tier.
       where: {severity: [high, critical], status: mitigated}
       has: {kind: evidence, via: supports, where: {type: shield_report, env_violations: 0, violations: 0}}
   ```
-- [waremax](https://github.com/darg-labs/waremax): warehouse robot simulator;
-  seeded runs make good `sim` test runs for fleet projects.
+- [waremax](https://github.com/darg-labs/waremax): warehouse robot simulator.
+  The `report.json` that `waremax run --scenario S --output-dir D` writes
+  becomes a `sim` test run with its KPIs as metrics (throughput, cycle times,
+  utilisation, and `sla_*`, `congestion_*`, `battery_*`, `reliability_*` when
+  the report has those sections), plus the report as `sim_report` evidence.
+  Name the scenario file (`--opt scenario=S`) and the run records its seed and
+  sha256; give `pass_if` for a pass or fail:
+
+  ```bash
+  ettle import fleet-pilot --file D/report.json --format waremax \
+    --opt scenario=S --opt 'pass_if={throughput_per_hour: {gte: 50}, sla_miss_rate: {lte: 0.05}}'
+  ```
 - [rus](https://github.com/darg-labs/rus): robotics runtime whose
   shield-checked plans give bench and field evidence.
 - [grite](https://github.com/tokenshore/grite) (store backend and work items),

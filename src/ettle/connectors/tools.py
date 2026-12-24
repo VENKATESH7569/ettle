@@ -5,10 +5,15 @@ repository. They are the offline and CI form of ``ettle import --format``::
     - {name: skill-evals, type: graith, path: receipts/*.json, requirements: [REQ-04],
        pass_if: {violation_pct: {lte: 0}, success_pct: {gte: 95}}}
     - {name: shield, type: haud, path: shield-reports/, hazards: {R1: HAZ-01, "*": HAZ-07}}
+    - {name: fleet-sim, type: waremax, path: sim/peak/report.json, scenario: sim/peak.yaml,
+       pass_if: {throughput_per_hour: {gte: 50}, sla_miss_rate: {lte: 0.05}}}
 
 ``path`` is a file, a folder (every ``*.json`` in it) or a glob, relative to the
 project folder. For ``graith``, a folder holding ``graith.toml`` is read as a
-whole bundle: a ``model`` for the skill and a test run per evaluation receipt. Every other option goes to the importer (see ettle.importers).
+whole bundle: a ``model`` for the skill and a test run per evaluation receipt. For
+``waremax``, ``scenario`` (relative to the project folder) is read with the
+reports, so each test run records the scenario's seed and sha256. Every other
+option goes to the importer (see ettle.importers).
 A fetch returns everything the files hold, so an object whose file is removed is
 retired. These connectors are read-only.
 """
@@ -48,11 +53,17 @@ class _ToolJson(Connector):
             files = {f.relative_to(folder).as_posix(): f.read_text(encoding="utf-8")
                      for f in sorted(folder.rglob("*")) if f.is_file() and f.suffix in (".toml", ".json")}
             return FetchResult(raw=[{"bundle": rel, "files": files}], complete=True)
+        extra = self._extra()
         for f in self.files():
             data = f.read_bytes()
             raw.append({"path": f.relative_to(self.project_dir).as_posix() if f.is_relative_to(self.project_dir) else str(f),
-                        "bytes": data.decode("utf-8")})
+                        "bytes": data.decode("utf-8"), **extra})
         return FetchResult(raw=raw, complete=True)
+
+    def _extra(self) -> dict[str, Any]:
+        """Other files an importer reads with each output, saved in the raw items so
+        ``normalize`` stays pure."""
+        return {}
 
     def normalize(self, raw: Any) -> list[Record]:
         opts = {k: v for k, v in self.options.items() if k != "path"}
@@ -65,7 +76,8 @@ class _ToolJson(Connector):
                 payload = json.loads(item["bytes"])
             except json.JSONDecodeError as e:
                 raise EttleError("source_error", f"{item['path']} is not JSON: {e}") from e
-            for r in importers.convert(self.format, payload, opts, item["path"], item["bytes"].encode("utf-8")):
+            item_opts = {**opts, **({"scenario_yaml": item["scenario_yaml"]} if "scenario_yaml" in item else {})}
+            for r in importers.convert(self.format, payload, item_opts, item["path"], item["bytes"].encode("utf-8")):
                 out.append(Record(kind=r["kind"], object_id=r["id"], data=r["fields"], locator=item["path"]))
         return out
 
@@ -98,3 +110,17 @@ class GraithConnector(_ToolJson):
 class HaudConnector(_ToolJson):
     type = "haud"
     format = "haud"
+
+
+class WaremaxConnector(_ToolJson):
+    type = "waremax"
+    format = "waremax"
+
+    def _extra(self) -> dict[str, Any]:
+        scen = self.options.get("scenario")
+        if not scen:
+            return {}
+        p = self.project_dir / str(scen)
+        if not p.is_file():
+            raise EttleError("source_error", f"source {self.name!r}: no scenario file at {p}")
+        return {"scenario_yaml": p.read_text(encoding="utf-8")}

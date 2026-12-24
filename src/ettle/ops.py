@@ -219,10 +219,25 @@ def programme_status(ws: Workspace, as_of: Any = None, limit: int = 50) -> dict[
 
 def tool_records(fmt: str, payload: Any, options: dict[str, Any] | None, uri: str | None,
                  raw: bytes | None = None) -> list[dict[str, Any]]:
-    """Records for a Darg Labs tool's JSON (worldir, graith, haud); see ettle.importers."""
+    """Records for a Darg Labs tool's JSON (worldir, graith, haud, waremax); see ettle.importers."""
     from ettle import importers
 
     return importers.convert(fmt, payload, options, uri, raw)
+
+
+def _with_scenario(options: dict[str, Any], *bases: Any) -> dict[str, Any]:
+    """Read a WareMax ``scenario`` file (as given, or relative to one of ``bases``) into
+    ``scenario_yaml``, so the importer can record its seed and sha256."""
+    from pathlib import Path
+
+    scen = options.get("scenario")
+    if not isinstance(scen, str) or "scenario_yaml" in options:
+        return options
+    for cand in [Path(scen)] + [Path(b) / scen for b in bases]:
+        if cand.is_file():
+            options["scenario_yaml"] = cand.read_text(encoding="utf-8")
+            break
+    return options
 
 
 def read_import_file(path: str, fmt: str = "auto", options: dict[str, Any] | None = None,
@@ -234,7 +249,9 @@ def read_import_file(path: str, fmt: str = "auto", options: dict[str, Any] | Non
       a line ``{"source": {...}}`` gives the source block.
     * ``records`` (``.json``): ``{"source": {...}, "records": [...]}`` (the arguments of
       the ``propose_batch`` tool) or a bare list of records.
-    * ``worldir``, ``graith`` or ``haud``: one output of that tool, converted by ettle.importers.
+    * ``worldir``, ``graith``, ``haud`` or ``waremax``: one output of that tool, converted by
+      ettle.importers. For ``waremax``, a ``scenario`` option naming a readable file is read
+      too, so the test run records the scenario's seed and sha256.
     """
     import json
     from pathlib import Path
@@ -276,7 +293,9 @@ def read_import_file(path: str, fmt: str = "auto", options: dict[str, Any] | Non
         if isinstance(data, dict) and isinstance(data.get("records"), list):
             return data["records"], data.get("source") or {}, fmt
         raise EttleError("invalid_args", f"{path}: expected {{source, records}} or a list of records",
-                         {"hint": "for a worldir, graith or haud output, pass --format worldir|graith|haud"})
+                         {"hint": "for a worldir, graith, haud or waremax output, pass --format worldir|graith|haud|waremax"})
+    if fmt == "waremax":
+        options = _with_scenario(dict(options or {}), p.parent)
     records = tool_records(fmt, data, options, uri or path, raw)
     return records, {"connector": fmt, "uri": uri or path}, fmt
 
