@@ -7,6 +7,7 @@ from pathlib import Path
 from ettle.connectors.base import Connector, FetchResult, Record
 from ettle.connectors.docs import DocsConnector
 from ettle.connectors.github import GitHubConnector
+from ettle.connectors.junit import JunitConnector
 from ettle.connectors.tables import BomConnector, CsvConnector
 from ettle.connectors.tools import (
     GraithConnector,
@@ -20,6 +21,7 @@ from ettle.workspace import SourceConfig
 REGISTRY: dict[str, type[Connector]] = {
     "docs": DocsConnector,
     "csv": CsvConnector,
+    "junit": JunitConnector,
     "bom": BomConnector,
     "github": GitHubConnector,
     "worldir": WorldirConnector,

@@ -218,12 +218,33 @@ Shipped in v0:
 | `worldir` | worldir JSON files | `worldir.cell.v1`: one draft `requirement` per stated value (reach, repeatability, degrees of freedom, drivers, payload when stated), the analysis as `evidence` with worldir's abstentions kept; `worldir.dfm.v1`: one `dfm_report` evidence with counts and findings. Ids are stable per source file |
 | `graith` | graith receipts, or a bundle folder | a `graith/0.1` receipt becomes a `test_run` (stage `sim`) and the receipt as `evidence`; `pass_if` conditions on metric means give pass or fail (without them, `inconclusive`). A bundle folder with `graith.toml` adds a `model` for the skill |
 | `docs` | a markdown folder | every file becomes a `document`; front matter can declare one object, a list of objects, or a table in the body (`table: hazard`), which suits hazard logs and requirement lists; `kind:id` references in the text become links |
+| `junit` | JUnit XML file or glob | one `test_run` per testcase, with the report path as evidence |
 | `csv` | any CSV, one object per row | header normalisation, dotted headers nest (`firmware.main`), list cells split on `;` |
 | `bom` | a BOM CSV | knows common header spellings (Part No, MPN, Vendor, Lead time (weeks), Need by, ...) and status words (PO placed, in transit, delivered) |
 | `github` | issues and pull requests | through `gh api` (GET only), incremental by `updated_at`; `blocked` label; issues with a mapped label (for example `hazard`) also become lifecycle objects, with `key:value` labels as fields |
 
+For example, a bench rig can publish one XML file per suite:
+
+```yaml
+- name: bench-results
+  type: junit
+  path: reports/*.xml
+  stage: bench
+  requirements:
+    Motor.test_stop: [REQ-03]
+```
+
+Use a file path or a project-relative glob. The test ID is `classname.name`
+(or just the name without a class). The mapping checks the full ID first,
+then the bare name. A testcase property named `requirement` adds its value
+to the mapped IDs. A failure or error means `fail`, a skipped case means
+`inconclusive`, and a case without those markers means `pass`.
+Set `stage` to `sim`, `bench` or `field` when known. Each fetch is a complete
+snapshot. Keep test IDs unique across the files in a source. Duplicate IDs,
+invalid reports and unmatched globs stop the import.
+
 Next, tracked on the roadmap: GitLab issues, a Jira-compatible CSV or JSON
-export, test-rig result formats (JUnit XML, ROS 2 bag metadata), and a
+export, ROS 2 bag metadata, and a
 semantic docs connector.
 
 ### Imports through the agent's connectors

@@ -11,7 +11,7 @@
 
 [Docs](https://darg-labs.github.io/ettle/) · [Quickstart](#quickstart) · [Agent connectors](docs/agent-connectors.md) · [What doesn't work yet](#what-doesnt-work-yet) · [Roadmap](ROADMAP.md) · [Design](docs/design.md) · [Contributing](CONTRIBUTING.md) · [Discussions](https://github.com/orgs/darg-labs/discussions)
 
-**Integrations:** [MCP server, Claude Code plugin, Codex and an Agent Skill](docs/agent-connectors.md) · importers for [haud](https://github.com/darg-labs/haud) run reports and CSV/BOM files · records from Jira, Confluence, Google Drive, GitHub and Slack through your agent's own MCP connectors. **Contribute:** [robotics integration engineer](https://github.com/orgs/darg-labs/discussions/15) or [robot safety](https://github.com/orgs/darg-labs/discussions/11) track · [good first issues](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
+**Integrations:** [MCP server, Claude Code plugin, Codex and an Agent Skill](docs/agent-connectors.md) · importers for [haud](https://github.com/darg-labs/haud) run reports and CSV/BOM files, plus JUnit XML test results · records from Jira, Confluence, Google Drive, GitHub and Slack through your agent's own MCP connectors. **Contribute:** [robotics integration engineer](https://github.com/orgs/darg-labs/discussions/15) or [robot safety](https://github.com/orgs/darg-labs/discussions/11) track · [good first issues](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
 
 ## At a glance
 
@@ -327,8 +327,8 @@ log. There is no automatic approval tier.
 
 - The GitHub connector is tested against saved responses and a mocked `gh`, not
   against a live repository in CI.
-- No native GitLab, Jira-compatible export, Google Drive or test-rig (JUnit,
-  ROS 2 bag) connectors yet. Hosted tools come in through an agent's own
+- No native GitLab, Jira-compatible export, Google Drive or ROS 2 bag
+  connectors yet. Hosted tools come in through an agent's own
   connectors and `propose_batch`; that path depends on the agent following the
   recipes, and ettle can only check that the records are valid, not that they
   match the source.
